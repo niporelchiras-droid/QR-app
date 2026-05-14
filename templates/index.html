@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>QR Studio</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Generador de QR</h1>
+    <p>Escribe el contenido y genera tu QR</p>
+
+    <input id="text" type="text" placeholder="URL o texto...">
+
+    <select id="format">
+        <option value="png">PNG (2000x2000)</option>
+        <option value="svg">SVG (vectorial)</option>
+    </select>
+
+    <button onclick="generateQR()">Generar QR</button>
+
+    <div class="preview">
+        <img id="qrImage" />
+    </div>
+
+    <a id="download" download="qr">Descargar</a>
+
+</div>
+
+<script>
+async function generateQR() {
+    const data = document.getElementById("text").value;
+    const formato = document.getElementById("format").value;
+
+    const res = await fetch("/api/qr", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ data, formato })
+    });
+
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+
+    document.getElementById("qrImage").src = url;
+    document.getElementById("download").href = url;
+    document.getElementById("download").download = `qr.${formato}`;
+}
+</script>
+
+</body>
+</html>
